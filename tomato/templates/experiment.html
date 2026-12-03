@@ -1,0 +1,42 @@
+<section class="page-heading">
+    <p class="eyebrow">{{ experiment.group }} experiment</p>
+    <h1>{{ experiment.title }}</h1>
+    <p class="intro">{{ experiment.intro }}</p>
+</section>
+<section class="card architecture-card">
+    <div><h2>Network architecture</h2><p class="architecture">{{ experiment.architecture }}</p></div>
+    <button id="train-button" class="primary-button" type="button"><span class="button-label">Train Model</span></button>
+</section>
+<div class="button-row source-controls">
+    <button id="interactive-output" type="button" class="secondary-button">Interactive Output</button>
+    <button type="button" class="secondary-button source-toggle" data-source-url="/logic-gates/source">Python Source Code</button>
+</div>
+<section class="card">
+    <div class="section-heading"><div><p class="eyebrow">Manually defined binary data</p><h2>Input truth table</h2></div><span class="data-badge">4 examples</span></div>
+    <div class="table-wrap"><table>
+        <thead><tr><th>X1</th><th>X2</th><th>Expected output</th></tr></thead>
+        <tbody>{% for x1, x2, expected in experiment.truth_table %}<tr><td>{{ x1 }}</td><td>{{ x2 }}</td><td>{{ expected }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+</section>
+<section id="source-panel" class="card" hidden><h2>logic_gates.py</h2><pre><code id="source-code"></code></pre></section>
+<p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+<section id="results" class="results" hidden>
+    <div class="section-heading results-heading"><div><p class="eyebrow">Training complete</p><h2>Training results</h2></div><div id="accuracy" class="accuracy-badge"></div></div>
+    <div id="perceptron-details" class="card metrics-card" hidden>
+        <div><span class="metric-label">Final weights</span><strong id="weights"></strong></div>
+        <div><span class="metric-label">Final bias</span><strong id="bias"></strong></div>
+        <div><span class="metric-label">Epochs</span><strong id="epochs"></strong></div>
+        <p id="learned-status" class="learned-status"></p>
+    </div>
+    <div id="mlp-details" class="card chart-card" hidden>
+        <div class="section-heading"><div><h2>Training loss</h2><p>Binary cross-entropy by epoch</p></div><span id="mlp-epochs" class="data-badge"></span></div>
+        <canvas id="loss-chart" aria-label="MLP training loss chart"></canvas><p id="final-weights" class="weight-summary"></p>
+    </div>
+    <div class="card">
+        <div class="section-heading"><div><p class="eyebrow">Model output</p><h2>Predicted output table</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>X1</th><th>X2</th><th>Expected</th><th>Predicted</th><th>Match</th></tr></thead>
+            <tbody id="prediction-rows"></tbody>
+        </table></div>
+    </div>
+</section>

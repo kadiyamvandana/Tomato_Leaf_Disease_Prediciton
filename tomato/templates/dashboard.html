@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tomato Leaf Disease Detection and Classification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='experiments.js') }}" defer></script>
+</head>
+<body data-section="{{ section }}" data-gate="{{ gate or '' }}">
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('home') }}" data-workspace-url="/workspace/home">Tomato Leaf Disease Detection and Classification</a>
+        <span class="topbar-status"><i></i> Neural Network Workspace</span>
+    </header>
+    <div class="layout">
+        <aside class="sidebar" aria-label="Main navigation">
+            <p class="nav-heading">WORKSPACE</p>
+            <p class="nav-group">PERCEPTRON</p>
+            <a class="nav-link{% if gate == 'or' %} active{% endif %}"
+               href="{{ url_for('experiment_page', gate='or') }}"
+               data-workspace-url="/workspace/experiment/or">OR Gate</a>
+            <a class="nav-link{% if gate == 'and' %} active{% endif %}"
+               href="{{ url_for('experiment_page', gate='and') }}"
+               data-workspace-url="/workspace/experiment/and">AND Gate</a>
+            <p class="nav-group">MLP</p>
+            <a class="nav-link{% if gate == 'xor' %} active{% endif %}"
+               href="{{ url_for('experiment_page', gate='xor') }}"
+               data-workspace-url="/workspace/experiment/xor">XOR</a>
+            <p class="nav-group">DATASET</p>
+            <a class="nav-link{% if section == 'dataset' %} active{% endif %}"
+               href="{{ url_for('dataset_page') }}" data-workspace-url="/workspace/dataset">Load Dataset</a>
+            <a class="nav-link{% if section == 'eda' %} active{% endif %}"
+               href="{{ url_for('eda_page') }}" data-workspace-url="/workspace/eda">EDA</a>
+            <p class="nav-group">MODELS</p>
+            <a class="nav-link{% if section == 'cnn' %} active{% endif %}"
+               href="{{ url_for('cnn_page') }}" data-workspace-url="/workspace/cnn">CNN</a>
+            <p class="nav-group">ABOUT</p>
+            <a class="nav-link{% if section == 'about' %} active{% endif %}"
+               href="{{ url_for('about_page') }}" data-workspace-url="/workspace/about">Project Information</a>
+        </aside>
+        <main class="content" id="workspace" aria-live="polite">{{ workspace|safe }}</main>
+    </div>
+</body>
+</html>

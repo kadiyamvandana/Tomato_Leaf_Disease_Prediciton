@@ -1,0 +1,37 @@
+<section class="page-heading">
+    <p class="eyebrow">Project workspace</p>
+    <h1>Tomato Leaf Disease Detection and Classification</h1>
+    <p class="intro">Explore the local tomato leaf dataset, compare neural-network learning experiments, and train a CNN to classify leaf images.</p>
+</section>
+{% if dataset.available %}
+<section class="stat-grid">
+    <article class="card stat-card"><span>Disease classes</span><strong>{{ dataset.classes|length }}</strong></article>
+    <article class="card stat-card"><span>Training images</span><strong>{{ dataset.train_total }}</strong></article>
+    <article class="card stat-card"><span>Validation images</span><strong>{{ dataset.val_total }}</strong></article>
+    <article class="card stat-card"><span>Total images</span><strong>{{ dataset.total }}</strong></article>
+</section>
+{% else %}
+<section class="card error-card">{{ dataset.error }}</section>
+{% endif %}
+<section class="about-grid">
+    <article class="card">
+        <p class="eyebrow">Available experiments</p>
+        <h2>Perceptron AND / OR and MLP XOR</h2>
+        <p>Run the existing logic-gate programs independently of the tomato image dataset and inspect their measured predictions.</p>
+    </article>
+    <article class="card">
+        <p class="eyebrow">Image model</p>
+        <h2>Convolutional Neural Network</h2>
+        <p>{{ 'A trained checkpoint is available.' if model_available else 'Model not trained yet. Train the CNN to create a checkpoint and history.' }}</p>
+    </article>
+    <article class="card">
+        <p class="eyebrow">Project workflow</p>
+        <p>Load local train and validation images → explore class distributions and image properties → train the CNN → review validation metrics and predictions.</p>
+    </article>
+    {% if dataset.available %}
+    <article class="card">
+        <p class="eyebrow">Detected classes</p>
+        <p>{{ dataset.classes|map(attribute='name')|join(', ') }}</p>
+    </article>
+    {% endif %}
+</section>
