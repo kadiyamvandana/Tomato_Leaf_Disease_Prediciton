@@ -9,40 +9,13 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
+from cnn_model import TomatoCNN
 from dataset_service import PROJECT_ROOT, dataset_snapshot
 
 IMAGE_SIZE = 128
 BATCH_SIZE = 32
 LEARNING_RATE = 0.001
 MODEL_PATH = PROJECT_ROOT / "models" / "tomato_cnn.pth"
-
-
-class TomatoCNN(nn.Module):
-    """Three convolution/pooling blocks followed by a compact classifier."""
-
-    def __init__(self, number_of_classes):
-        super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(32, 16, kernel_size=3),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(16, 8, kernel_size=3),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-        )
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(8 * 14 * 14, 128),
-            nn.ReLU(),
-            nn.Dropout(0.5),
-            nn.Linear(128, number_of_classes),
-        )
-
-    def forward(self, inputs):
-        return self.classifier(self.features(inputs))
 
 
 class ImagePathDataset(Dataset):

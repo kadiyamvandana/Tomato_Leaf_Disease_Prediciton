@@ -1,10 +1,14 @@
 .venv/
+venv/
 __pycache__/
+**/__pycache__/
 *.pyc
 *.pth
 *.pt
 train/
 val/
 dataset/
-.pytest_cache/
 .env
+.pytest_cache/
+.idea/
+*.tmp

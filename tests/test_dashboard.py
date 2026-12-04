@@ -10,7 +10,8 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from app import app
-from cnn_train import TomatoCNN, model_parameter_count
+from cnn_model import TomatoCNN
+from cnn_train import model_parameter_count
 from dataset_service import dataset_snapshot
 
 
@@ -34,6 +35,25 @@ class DashboardTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_static_assets_are_served_from_the_project_root(self):
+        for path in ("/static/style.css", "/static/experiments.js"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertGreater(len(response.data), 0)
+                response.close()
+
+    def test_gate_training_routes_use_the_split_implementations(self):
+        for gate, expected in (
+            ("and", [0, 0, 0, 1]),
+            ("or", [0, 1, 1, 1]),
+            ("xor", [0, 1, 1, 0]),
+        ):
+            with self.subTest(gate=gate):
+                response = self.client.post(f"/api/train/{gate}")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json()["predictions"], expected)
+
     def test_workspace_fragments_and_source_routes_exist(self):
         for path in (
             "/workspace/home",
@@ -49,7 +69,11 @@ class DashboardTests(unittest.TestCase):
         ):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
-        self.assertIn(b"def train_experiment", self.client.get("/logic-gates/source").data)
+        self.assertIn(
+            b"def train_and_perceptron",
+            self.client.get("/logic-gates/source?gate=and").data,
+        )
+        self.assertEqual(self.client.get("/logic-gates/source?gate=unknown").status_code, 404)
         self.assertEqual(self.client.get("/workspace/unknown").status_code, 404)
 
     def test_dataset_summary_and_eda_use_local_data(self):
@@ -175,6 +199,7 @@ class DashboardTests(unittest.TestCase):
         source = self.client.get("/cnn/source")
         self.assertEqual(source.status_code, 200)
         self.assertIn(b"class TomatoCNN", source.data)
+        self.assertIn(b"def train_model", source.data)
 
 
 if __name__ == "__main__":

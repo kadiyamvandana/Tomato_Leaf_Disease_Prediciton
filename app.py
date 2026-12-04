@@ -14,6 +14,7 @@ from cnn_train import (
     predict_image,
     train_model,
 )
+from and_perceptron import train_and_perceptron
 from dataset_service import (
     PROJECT_ROOT,
     dataset_snapshot,
@@ -21,7 +22,8 @@ from dataset_service import (
     gallery_samples,
     resolve_image,
 )
-from logic_gates import train_experiment
+from or_perceptron import train_or_perceptron
+from xor_mlp import train_xor_mlp
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
@@ -34,6 +36,7 @@ EXPERIMENTS = {
         "intro": "Train a single-layer perceptron to produce 1 when either input is 1.",
         "architecture": "2 inputs -> 1 output (step activation)",
         "truth_table": [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 1)],
+        "source_filename": "or_perceptron.py",
     },
     "and": {
         "title": "Perceptron - AND Gate",
@@ -41,6 +44,7 @@ EXPERIMENTS = {
         "intro": "Train a single-layer perceptron to produce 1 only when both inputs are 1.",
         "architecture": "2 inputs -> 1 output (step activation)",
         "truth_table": [(0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1)],
+        "source_filename": "and_perceptron.py",
     },
     "xor": {
         "title": "MLP - XOR Gate",
@@ -51,7 +55,14 @@ EXPERIMENTS = {
         ),
         "architecture": "2 inputs -> 4 hidden neurons (ReLU) -> 1 sigmoid output",
         "truth_table": [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0)],
+        "source_filename": "xor_mlp.py",
     },
+}
+
+GATE_TRAINERS = {
+    "and": train_and_perceptron,
+    "or": train_or_perceptron,
+    "xor": train_xor_mlp,
 }
 
 _training_lock = threading.Lock()
@@ -168,7 +179,7 @@ def experiment_fragment(gate):
 def train_gate(gate):
     if gate not in EXPERIMENTS:
         return jsonify({"error": "Unknown experiment"}), 404
-    return jsonify(train_experiment(gate))
+    return jsonify(GATE_TRAINERS[gate]())
 
 
 @app.get("/dataset/image/<split>/<path:class_name>/<path:filename>")
@@ -355,13 +366,21 @@ def cnn_evaluation():
 
 @app.get("/cnn/source")
 def cnn_source():
-    source_path = PROJECT_ROOT / "cnn_train.py"
-    return app.response_class(source_path.read_text(encoding="utf-8"), mimetype="text/plain")
+    source_files = ("cnn_model.py", "cnn_train.py")
+    source = "\n\n".join(
+        (PROJECT_ROOT / filename).read_text(encoding="utf-8")
+        for filename in source_files
+    )
+    return app.response_class(source, mimetype="text/plain")
 
 
 @app.get("/logic-gates/source")
 def logic_gates_source():
-    source_path = PROJECT_ROOT / "logic_gates.py"
+    gate = request.args.get("gate", "and")
+    experiment = EXPERIMENTS.get(gate)
+    if experiment is None:
+        return "Experiment not found", 404
+    source_path = PROJECT_ROOT / experiment["source_filename"]
     return app.response_class(source_path.read_text(encoding="utf-8"), mimetype="text/plain")
 
 

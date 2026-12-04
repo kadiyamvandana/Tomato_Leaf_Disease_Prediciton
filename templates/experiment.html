@@ -9,7 +9,7 @@
 </section>
 <div class="button-row source-controls">
     <button id="interactive-output" type="button" class="secondary-button">Interactive Output</button>
-    <button type="button" class="secondary-button source-toggle" data-source-url="/logic-gates/source">Python Source Code</button>
+    <button type="button" class="secondary-button source-toggle" data-source-url="/logic-gates/source?gate={{ gate }}">Python Source Code</button>
 </div>
 <section class="card">
     <div class="section-heading"><div><p class="eyebrow">Manually defined binary data</p><h2>Input truth table</h2></div><span class="data-badge">4 examples</span></div>
@@ -18,7 +18,7 @@
         <tbody>{% for x1, x2, expected in experiment.truth_table %}<tr><td>{{ x1 }}</td><td>{{ x2 }}</td><td>{{ expected }}</td></tr>{% endfor %}</tbody>
     </table></div>
 </section>
-<section id="source-panel" class="card" hidden><h2>logic_gates.py</h2><pre><code id="source-code"></code></pre></section>
+<section id="source-panel" class="card" hidden><h2>{{ experiment.source_filename }}</h2><pre><code id="source-code"></code></pre></section>
 <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
 <section id="results" class="results" hidden>
     <div class="section-heading results-heading"><div><p class="eyebrow">Training complete</p><h2>Training results</h2></div><div id="accuracy" class="accuracy-badge"></div></div>
